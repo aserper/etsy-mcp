@@ -60,6 +60,8 @@ Register at [Etsy Developers](https://developers.etsy.com/) to get your API cred
 |----------|----------|-------------|
 | `ETSY_API_KEY` | Yes | Your Etsy API keystring |
 | `ETSY_SHARED_SECRET` | Yes | Your Etsy shared secret |
+| `ETSY_MCP_REDIRECT_URI` | No | Callback URL exactly as registered in your Etsy app. Defaults to `http://localhost:42813/callback` |
+| `ETSY_MCP_CALLBACK_PORT` | No | Port for the local callback server when `ETSY_MCP_REDIRECT_URI` is not set. Default `42813` |
 
 Copy `.env.example` to `.env` and fill in your credentials:
 
@@ -98,6 +100,15 @@ docker run --rm \
 ## Authentication
 
 On first use, call the `authenticate` tool. This opens your browser to Etsy's OAuth consent page using PKCE. After granting access, tokens are stored at `~/.etsy-mcp/tokens.json` (owner-only permissions) and auto-refreshed when they expire.
+
+Etsy matches the `redirect_uri` against your app's registered callback URLs character for character, so the callback lives on a fixed port instead of a random one. In the Etsy developer portal, add the callback URL you intend to use, then point the server at it:
+
+```bash
+# register http://localhost:42813/callback in your Etsy app, then:
+ETSY_MCP_REDIRECT_URI=http://localhost:42813/callback
+```
+
+If the URL is on a public host, Etsy requires `https://`. In that case set `ETSY_MCP_REDIRECT_URI` to the public URL and forward it to the local port (a tunnel works fine, for example `ngrok http 42813`).
 
 ## Development
 

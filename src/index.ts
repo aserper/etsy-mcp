@@ -34,6 +34,10 @@ export interface ServerConfig {
   sharedSecret: string;
   tokenStorePath?: string;
   scopes?: string[];
+  /** Exact redirect URI registered in the Etsy developer portal. */
+  redirectUri?: string;
+  /** Local callback port used when redirectUri is not set. */
+  callbackPort?: number;
 }
 
 export function createEtsyMcpServer(config: ServerConfig): McpServer {
@@ -50,6 +54,8 @@ export function createEtsyMcpServer(config: ServerConfig): McpServer {
     apiKey: config.apiKey,
     sharedSecret: config.sharedSecret,
     scopes: config.scopes ?? ALL_SCOPES,
+    redirectUri: config.redirectUri,
+    callbackPort: config.callbackPort,
   });
   const authManager = new AuthManager(tokenStore, oauthClient);
 

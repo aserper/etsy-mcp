@@ -83,4 +83,29 @@ describe("OAuthClient", () => {
 
     vi.unstubAllGlobals();
   });
+
+  it("sends the app credentials on the token endpoint", async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () =>
+        Promise.resolve({
+          access_token: "at",
+          refresh_token: "rt",
+          expires_in: 3600,
+        }),
+    });
+    vi.stubGlobal("fetch", mockFetch);
+
+    await client.exchangeCode("code", "verifier", "http://localhost:9999/callback");
+    await client.refreshAccessToken("refresh");
+
+    for (const call of mockFetch.mock.calls) {
+      const init = call[1] as RequestInit;
+      expect(init.headers).toMatchObject({
+        "x-api-key": "test-key:test-secret",
+      });
+    }
+
+    vi.unstubAllGlobals();
+  });
 });
